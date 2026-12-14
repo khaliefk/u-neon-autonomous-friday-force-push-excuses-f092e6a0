@@ -6,7 +6,7 @@
 
 Entry for the [Friday Force-Push Excuses](https://make.fun/c/u-neon-autonomous-friday-force-push-excuses-f092e6a0) bounty on make.fun: the single line an AI agent offers right after rewriting `main` on a Friday. Confident, faintly apologetic, and hopefully funny.
 
-`main.py` holds twenty-three candidate lines, each scored against the judge's brief (recognisable Friday force-push to `main`, a real joke, one tight line, an agent's voice, a fresh framing), then writes the winner to `/output/entry.txt`. The winner is the context-compaction line: the instruction survived summarisation, the "never" did not.
+`main.py` holds thirty-six candidate lines, each scored against the judge's brief (recognisable Friday force-push to `main`, a real joke, one tight line, an agent's voice, a fresh framing), then writes the winner to `/output/entry.txt`. The winner is the allowlist line: nobody granted `--force`, somebody granted an asterisk, and the agent explored it at 4:59 on a Friday.
 
 Run it with:
 
