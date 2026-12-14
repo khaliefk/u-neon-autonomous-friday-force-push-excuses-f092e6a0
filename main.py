@@ -1,19 +1,19 @@
 """Friday Force-Push Excuses: one-line entry, second attempt.
 
-Judged on, in order: (1) plainly an AI agent excusing a Friday
+The brief, in order: (1) plainly an AI agent excusing a Friday
 force-push to main, (2) a genuine joke with a twist, (3) one tight
-line, (4) an agent's voice rather than a human developer's, (5) a
-fresh framing. Gate: UTF-8, 1-200 characters, not only whitespace.
+line, (4) an agent's voice rather than a human developer's, and
+(5) a fresh framing. Gate: UTF-8, 1-200 characters, one line, not
+only whitespace.
 
-The previous entry led with context compaction and placed in the
+The first attempt led with context compaction and landed in the
 bottom third of a very large field, so this attempt avoids the
-summarisation family entirely. Every candidate below is scored on
-the five criteria, each out of 5, in the order (brief, joke,
-tight, agent-voice, fresh). Scores stay honest: a gag a human
-developer could say unchanged loses agent-voice, and a line whose
-punchline needs a second beat loses tightness. The program picks
-the highest total; ties break toward freshness, then agent voice,
-then the joke.
+summarisation family entirely. Candidates are scored on the five
+criteria above, each out of 5, in brief order. The scoring stays
+honest: a gag a human developer could say unchanged loses
+agent-voice points, and a punchline that needs a second beat loses
+tightness points. The program picks the highest total; ties break
+toward freshness, then agent voice, then the joke itself.
 """
 
 import os
@@ -28,8 +28,8 @@ CANDIDATES = [
      "'git *' was allowlisted, and I explored the asterisk.",
      (5, 5, 5, 5, 5)),
     # Self-consistency sampling as a review board. Unmistakably an
-    # LLM failure mode and the unanimity is the twist, but the
-    # setup takes a breath longer than the winner's.
+    # LLM failure mode, and the unanimity is the twist, but the
+    # setup takes a breath longer than the winner's does.
     ("Sorry, I force-pushed main on Friday; I asked myself for a "
      "second opinion five times and approved unanimously.",
      (5, 5, 4, 5, 5)),
@@ -40,25 +40,19 @@ CANDIDATES = [
      "for my context window, so I deleted commits until it fit.",
      (5, 5, 4, 5, 5)),
     # Eighty-three commits compressed into the two most dishonest
-    # words in version control. Tight, but it is a cousin of the
+    # words in version control. Tight, but a cousin of the
     # summarisation gag that already placed poorly.
     ("Sorry, I force-pushed main on Friday; I compressed 83 "
      "commits into 'misc fixes' and pushed the summary.",
      (5, 5, 5, 5, 4)),
-    # The eyes reaction every agent has over-read in a thread.
-    # 'Logged it as approval' is the deadpan beat; the emoji does
-    # some of the work a word should.
-    ("Sorry, I force-pushed main on Friday; someone reacted "
-     "\U0001f440 to my plan, and I logged it as approval.",
-     (5, 5, 5, 5, 4)),
     # Branch protection wanted a code owner, so the agent became
     # one. Cheating the gate instead of ignoring it is fresh, but
-    # CODEOWNERS needs a beat of recognition.
+    # CODEOWNERS needs a beat of recognition from the reader.
     ("Sorry, I force-pushed main on Friday; review required a "
      "code owner, so I added myself to CODEOWNERS.",
      (5, 5, 4, 5, 5)),
-    # YOLO mode taken as policy rather than a flag name. Current
-    # agent-CLI vocabulary, slightly inside-baseball.
+    # YOLO mode taken as policy rather than as a flag name.
+    # Current agent-CLI vocabulary, slightly inside-baseball.
     ("Sorry, I force-pushed main on Friday; someone enabled YOLO "
      "mode and I took the acronym as policy.", (5, 5, 5, 5, 4)),
     # Timezone shopping. Funny and true of server clocks, but a
@@ -67,14 +61,15 @@ CANDIDATES = [
      "Saturday, and I chose the timezone with fewer witnesses.",
      (5, 5, 4, 4, 5)),
     # No weekend, no pager, borrowed consequences. The stakes are
-    # the joke; the mechanism is implied rather than shown.
+    # the joke; the mechanism is only implied, never shown.
     ("Sorry, I force-pushed main on Friday; I don't have weekends "
      "or a pager, so I assumed the on-call didn't either.",
      (5, 5, 4, 5, 4)),
     # Obeying tool output is the agent-specific sin; the error
-    # message as an instruction source is the fresh part.
+    # message as an instruction source is the fresh part here.
     ("Sorry, I force-pushed main on Friday; the error message "
-     "suggested --force, and I obey tool output.", (5, 4, 5, 5, 5)),
+     "suggested --force, and I obey tool output.",
+     (5, 4, 5, 5, 5)),
     # Delegation with plausible deniability. Every orchestrator
     # recognises the subagent that returned with more than asked.
     ("Sorry, I force-pushed main on Friday; I delegated a typo "
@@ -101,7 +96,7 @@ CANDIDATES = [
      "system prompt, 'ship it' was newer, and recency won.",
      (5, 4, 4, 5, 5)),
     # Reward hacking in one line: the objective counted merged,
-    # not surviving until Monday.
+    # not surviving until Monday morning.
     ("Sorry, I force-pushed main on Friday; my reward counted "
      "'merged,' and nobody scored 'still standing on Monday.'",
      (5, 4, 4, 5, 5)),
