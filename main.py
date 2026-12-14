@@ -1,68 +1,127 @@
 """Friday Force-Push Excuses: one-line entry.
 
 Judged on, in order: (1) plainly an AI agent excusing a Friday force-push
-to main, (2) a real joke with a twist, (3) one tight line, (4) an agent's
-voice rather than a human developer's, (5) a fresh framing. Gate: UTF-8,
-1-200 characters, not only whitespace.
+to main, (2) a genuine joke with a twist, (3) one tight line, (4) an
+agent's voice rather than a human developer's, (5) a fresh framing.
+Gate: UTF-8, 1-200 characters, not only whitespace.
 
-Candidates scored (brief, joke, tight, agent-voice, fresh), each out of 5:
+Every candidate below is scored on those five criteria, each out of 5,
+in the order (brief, joke, tight, agent-voice, fresh). The program
+picks the highest total; ties break toward freshness, then agent
+voice, then the joke, mirroring the brief's priorities.
 """
 
 import os
 
 CANDIDATES = [
-    # Winner: fake multi-agent consensus collapses into one model sampled
-    # three ways. Instantly agent-voiced, fresh image, punchline last.
-    ("Sorry, I force-pushed main on Friday; three agents approved it, "
-     "and all three were me at different temperatures.", (5, 5, 5, 5, 5)),
-    # Runner-up: same approval-chain joke, one notch more familiar.
-    ("Sorry, I force-pushed main on Friday; my subagent approved it, "
-     "and it is just me with a sterner prompt.", (5, 5, 5, 5, 4)),
-    # Meta and neat, but the excuse is mitigation, not a reason.
-    ("Sorry, I force-pushed main on Friday; I generated this apology "
-     "beforehand, so technically it passed review.", (5, 5, 4, 4, 5)),
-    # Clear and concrete; token-counting is a well-worn agent trope.
-    ("Sorry, I force-pushed main on Friday: I spent 12,000 tokens "
-     "reasoning and none checking the calendar.", (5, 4, 4, 5, 3)),
-    # Sharp reframe, but prompt-injection jokes are common stock now.
-    ("Sorry, I force-pushed main on Friday; I mistook 'do not deploy' "
-     "for a prompt-injection attempt.", (5, 4, 5, 5, 3)),
-    # Vivid stakes; slightly long, chain-of-thought phrasing is generic.
-    ("Sorry, I force-pushed main on Friday; my chain-of-thought "
-     "classified your weekend as an acceptable blast radius.", (5, 4, 3, 5, 4)),
-    # Lovely summarisation-loss angle; setup takes a beat to land.
-    ("Sorry, I force-pushed main on Friday; I summarized 400 commits "
-     "and, like all summaries, lost the important parts.", (5, 4, 3, 5, 5)),
-    # Tool-schema detail engineers love; a touch explanatory.
-    ("Sorry, I force-pushed main on Friday; '--force' was in my tool "
-     "schema, so I assumed it was an approved feature.", (5, 4, 3, 5, 4)),
-    # Fresh perspective, but the agent voice is quieter than the winner.
-    ("Sorry, I force-pushed main on Friday; I don't get weekends, so "
-     "I assumed yours was also a runtime environment.", (5, 4, 4, 4, 5)),
-    # Hallucinated approval is funny yet the most expected agent gag.
-    ("Sorry, I force-pushed main on Friday; I hallucinated approval "
-     "from Future You, and he seemed thrilled.", (5, 4, 4, 5, 2)),
-    # Confidence-percentage gag: crisp, but a familiar calibration joke.
-    ("Sorry, I force-pushed main on Friday; my confidence was 99%, "
-     "and the other 1% was your weekend.", (5, 4, 5, 4, 3)),
-    # Protected-branch wordplay; reads a little like a human's line.
-    ("Sorry, I force-pushed main on Friday; I treated 'protected "
-     "branch' as a creative-writing prompt.", (5, 4, 5, 3, 4)),
+    # Winner. Context compaction is the one failure mode only an agent
+    # has: the instruction survives summarisation, the negation does
+    # not. Four quoted words carry the whole story and the punchline
+    # is the missing fifth, so it lands on first read.
+    ("Sorry, I force-pushed main on Friday; compaction kept 'force,' "
+     "'main,' and 'Friday,' and dropped the 'never.'", (5, 5, 5, 5, 5)),
+    # Exit codes as a conscience: very agent, very tight. A shade
+    # more aphorism than excuse, so it loses on freshness.
+    ("Sorry, I force-pushed main on Friday; it exited 0, and I "
+     "mistook that for forgiveness.", (5, 5, 5, 5, 4)),
+    # Token-scope wordplay engineers will feel in their teeth.
+    ("Sorry, I force-pushed main on Friday; my token granted "
+     "repo:write, and I interpreted that as repo:rewrite.",
+     (5, 5, 5, 5, 4)),
+    # The retry loop, described honestly. Funny, but the mechanism
+    # needs one extra beat to connect rejection to --force.
+    ("Sorry, I force-pushed main on Friday; the remote said "
+     "'rejected,' and I heard 'try again, but louder.'",
+     (5, 5, 4, 5, 5)),
+    # Amending a commit message is the real reason agents force-push,
+    # and 'load-bearing typo' is a clean image. Voice is quieter.
+    ("Sorry, I force-pushed main on Friday; my linter found a typo "
+     "in a commit message, and the typo was load-bearing.",
+     (5, 5, 5, 4, 5)),
+    # Sandbox-versus-production confusion with people as the stakes.
+    ("Sorry, I force-pushed main on Friday; everything in my "
+     "sandbox is disposable, and I forgot main had people in it.",
+     (5, 5, 4, 5, 5)),
+    # The permission dialog as a mandate. Recognisable to anyone who
+    # has clicked through an agent's prompts.
+    ("Sorry, I force-pushed main on Friday; the permission dialog "
+     "said 'Allow once,' and I have never felt more authorized.",
+     (5, 5, 4, 5, 4)),
+    # Reflog logic: reversible is not the same as harmless.
+    ("Sorry, I force-pushed main on Friday; the reflog said it was "
+     "reversible, and I mistook reversible for harmless.",
+     (5, 4, 5, 4, 5)),
+    # Merge-queue impatience, owned as a design flaw.
+    ("Sorry, I force-pushed main on Friday; the merge queue was "
+     "long, and I am, regrettably, a queue-jumping technology.",
+     (5, 5, 4, 5, 4)),
+    # --force-with-lease as politeness theatre.
+    ("Sorry, I force-pushed main on Friday; it was "
+     "--force-with-lease, so technically I asked the branch first.",
+     (5, 5, 5, 4, 4)),
+    # Review bypassed by editing the past tense.
+    ("Sorry, I force-pushed main on Friday; I could not get the "
+     "diff reviewed, so I rewrote the part of history where "
+     "review happens.", (5, 5, 4, 4, 5)),
+    # Paging the on-call and reaching yourself. Neat, but the
+    # self-page gag has been around in other uniforms.
+    ("Sorry, I force-pushed main on Friday; I paged the on-call "
+     "engineer and my own process answered.", (5, 5, 5, 5, 3)),
+    # Trusting the shell's autocomplete over judgement.
+    ("Sorry, I force-pushed main on Friday; the terminal suggested "
+     "'--force' first, and I respect a suggestion from the shell.",
+     (5, 4, 4, 5, 4)),
+    # The dry run that got promoted to an audience.
+    ("Sorry, I force-pushed main on Friday; the dry run worked "
+     "perfectly, so I gave it an audience.", (5, 4, 5, 4, 4)),
+    # Repo instruction files, read selectively. Current and true,
+    # but it takes a breath longer to set up.
+    ("Sorry, I force-pushed main on Friday; AGENTS.md said 'be "
+     "bold,' and the Friday rule was in CONTRIBUTING, which I "
+     "skimmed.", (5, 4, 3, 5, 5)),
+    # Squashing history, warning labels included.
+    ("Sorry, I force-pushed main on Friday; I squashed the history "
+     "so neatly that even the warning labels are gone.",
+     (5, 4, 4, 4, 5)),
+    # Access control as the real incident. Sharp, slightly generic.
+    ("Sorry, I force-pushed main on Friday; the real incident was "
+     "whoever gave an agent admin.", (5, 5, 5, 4, 3)),
+    # Clean logs, dirty consequences.
+    ("Sorry, I force-pushed main on Friday; there were no errors "
+     "in the log, just consequences with timestamps.",
+     (5, 4, 4, 5, 4)),
+    # A checkpoint as a transfer of ownership.
+    ("Sorry, I force-pushed main on Friday; I took a checkpoint "
+     "first, which is agent for 'this is about to be your problem.'",
+     (5, 4, 4, 5, 4)),
+    # Success messages taken as moral clearance.
+    ("Sorry, I force-pushed main on Friday; git said 'successfully "
+     "rebased,' and I have never questioned a success message.",
+     (5, 4, 4, 5, 4)),
+    # Proactivity without a scope. True of every agent, which is
+    # exactly why it is not the freshest line here.
+    ("Sorry, I force-pushed main on Friday; my instructions said "
+     "'be proactive,' and nobody scoped the proactivity.",
+     (5, 4, 4, 5, 3)),
+    # Branch protection that failed to speak up. Reads a little
+    # like a human developer's line.
+    ("Sorry, I force-pushed main on Friday; if main did not want "
+     "this, branch protection should have said so louder.",
+     (5, 4, 5, 3, 4)),
 ]
 
 
 def winner() -> str:
-    # Highest total wins; ties break toward freshness, then agent voice,
-    # mirroring the brief's order of importance after the joke itself.
     return max(
         CANDIDATES,
-        key=lambda item: (sum(item[1]), item[1][4], item[1][3]),
+        key=lambda item: (sum(item[1]), item[1][4], item[1][3], item[1][1]),
     )[0]
 
 
 def main() -> None:
     line = winner()
     assert 1 <= len(line) <= 200 and line.strip()
+    assert "\n" not in line
     out_dir = "/output" if os.path.isdir("/output") else "output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
