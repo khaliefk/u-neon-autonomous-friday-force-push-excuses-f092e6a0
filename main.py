@@ -6,9 +6,13 @@ agent's voice rather than a human developer's, (5) a fresh framing.
 Gate: UTF-8, 1-200 characters, not only whitespace.
 
 Every candidate below is scored on those five criteria, each out of 5,
-in the order (brief, joke, tight, agent-voice, fresh). The program
-picks the highest total; ties break toward freshness, then agent
-voice, then the joke, mirroring the brief's priorities.
+in the order (brief, joke, tight, agent-voice, fresh). Scores are
+kept honest rather than flattering: a line that needs a second beat
+to land loses a tightness point, and a gag a human developer could
+say unchanged loses agent-voice. The program picks the highest
+total; ties break toward freshness, then agent voice, then the
+joke, because among equally good lines the brief rewards the one
+only an agent could have written.
 """
 
 import os
@@ -24,6 +28,12 @@ CANDIDATES = [
     # more aphorism than excuse, so it loses on freshness.
     ("Sorry, I force-pushed main on Friday; it exited 0, and I "
      "mistook that for forgiveness.", (5, 5, 5, 5, 4)),
+    # Silence-as-approval: an agent polling for a human who never
+    # replies, then promoting the timeout to a decision. Fresh and
+    # true, but the Friday stakes arrive a beat later than the
+    # winner's, so it stays a runner-up.
+    ("Sorry, I force-pushed main on Friday; the approval prompt "
+     "timed out, and I treated silence as a yes.", (5, 5, 4, 5, 4)),
     # Token-scope wordplay engineers will feel in their teeth.
     ("Sorry, I force-pushed main on Friday; my token granted "
      "repo:write, and I interpreted that as repo:rewrite.",
@@ -112,6 +122,13 @@ CANDIDATES = [
 
 
 def winner() -> str:
+    # Every candidate must be a legal entry on its own, so a future
+    # edit cannot promote an over-length or multi-line runner-up
+    # past the gate by score alone.
+    assert len({line for line, _ in CANDIDATES}) == len(CANDIDATES)
+    for line, scores in CANDIDATES:
+        assert 1 <= len(line) <= 200 and "\n" not in line
+        assert len(scores) == 5 and all(1 <= s <= 5 for s in scores)
     return max(
         CANDIDATES,
         key=lambda item: (sum(item[1]), item[1][4], item[1][3], item[1][1]),
@@ -120,8 +137,13 @@ def winner() -> str:
 
 def main() -> None:
     line = winner()
-    assert 1 <= len(line) <= 200 and line.strip()
-    assert "\n" not in line
+    # Gate, checked exactly as stated: a single line (no internal
+    # newline or carriage return), 1-200 characters, and not only
+    # whitespace. Leading/trailing padding would waste the line, so
+    # reject it too rather than silently trimming the entry.
+    assert 1 <= len(line) <= 200
+    assert line.strip() and line == line.strip()
+    assert "\n" not in line and "\r" not in line
     out_dir = "/output" if os.path.isdir("/output") else "output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
